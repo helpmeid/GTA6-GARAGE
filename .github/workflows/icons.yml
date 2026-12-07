@@ -1,0 +1,31 @@
+name: Deploy garage with iOS icons
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          for size in 180 192 512; do
+            rsvg-convert -w "$size" -h "$size" favicon.svg -o "icon-$size.png"
+          done
+          cp icon-180.png apple-touch-icon.png
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
